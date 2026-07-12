@@ -75,7 +75,7 @@ class ContactViewWidget extends StatelessWidget {
   Future<void> _launchEmail() async {
     final uri = Uri(
       scheme: 'mailto',
-      path: 'mdmonirhelale@gmail.com',
+      path: Constant.contactEmail,
     );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);

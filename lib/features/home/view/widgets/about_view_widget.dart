@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_portfolio_flutter/core/expotrs.dart';
+import 'package:my_portfolio_flutter/features/home/view/widgets/logo_section_widget.dart';
 import 'package:my_portfolio_flutter/features/home/view/widgets/skills_widget.dart';
 import 'package:my_portfolio_flutter/features/home/view/widgets/social_media_widget.dart';
 
@@ -34,13 +35,15 @@ class AboutViewWidget extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _aboutColumn(context)),
+                    Expanded(child: _aboutSide(context)),
                     const SizedBox(width: AppSpacing.lg),
                     Expanded(child: _skillsColumn(context)),
                   ],
                 )
               else ...[
                 _aboutColumn(context),
+                const SizedBox(height: AppSpacing.lg),
+                const LogoSectionWidget(),
                 const SizedBox(height: AppSpacing.lg),
                 _skillsColumn(context),
               ],
@@ -51,7 +54,20 @@ class AboutViewWidget extends StatelessWidget {
     );
   }
 
+  Widget _aboutSide(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _aboutColumn(context),
+        const SizedBox(height: AppSpacing.lg),
+        const LogoSectionWidget(),
+      ],
+    );
+  }
+
   Widget _aboutColumn(BuildContext context) {
+    final colors = context.colors;
+
     return GlassCardWidget(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
@@ -104,13 +120,70 @@ class AboutViewWidget extends StatelessWidget {
             'Feel free to connect or follow',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontStyle: FontStyle.italic,
-                  color: context.colors.textMuted,
+                  color: colors.textMuted,
                 ),
           ),
           const SizedBox(height: AppSpacing.sm),
           const SocialMediaWidget(),
+          const SizedBox(height: AppSpacing.md),
+          Divider(color: colors.border),
+          const SizedBox(height: AppSpacing.md),
+          _highlightsGrid(context),
         ],
       ),
+    );
+  }
+
+  Widget _highlightsGrid(BuildContext context) {
+    final colors = context.colors;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 420 ? 2 : 1;
+        final itemWidth =
+            (constraints.maxWidth - (columns > 1 ? AppSpacing.sm : 0)) /
+                columns;
+
+        return Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: Constant.aboutHighlights.map((item) {
+            return SizedBox(
+              width: itemWidth,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.background,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.value,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: AppColors.photoBlue,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.textMuted,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
     );
   }
 

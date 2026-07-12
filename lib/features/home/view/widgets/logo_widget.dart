@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_portfolio_flutter/core/expotrs.dart';
 
 class LogoWidget extends StatelessWidget {
   const LogoWidget({super.key, required this.onSectionTap});
@@ -15,8 +16,12 @@ class LogoWidget extends StatelessWidget {
         child: Row(
           children: [
             Image.asset(
-              'assets/my_logo.png',
+              Constant.personalLogo,
               height: 36,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : null,
+              colorBlendMode: BlendMode.srcIn,
             ),
           ],
         ),
