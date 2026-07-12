@@ -40,10 +40,8 @@ void _showDialog(BuildContext context, ProjectItem project) {
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: project.screenshots.isNotEmpty
-              ? (project.wideScreenshots ? 920 : 720)
-              : 560,
-          maxHeight: 720,
+          maxWidth: project.screenshots.isNotEmpty ? 720 : 560,
+          maxHeight: project.screenshots.isNotEmpty ? 900 : 720,
         ),
         child: GlassCardWidget(
           padding: EdgeInsets.zero,
@@ -152,10 +150,7 @@ class _ProjectDetailContent extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _ProjectScreenshotsGallery(
-              screenshots: project.screenshots,
-              wideScreenshots: project.wideScreenshots,
-            ),
+            _ProjectScreenshotsGallery(screenshots: project.screenshots),
           ],
           if (project.highlights.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
@@ -275,29 +270,17 @@ class _ProjectDetailContent extends StatelessWidget {
 }
 
 class _ProjectScreenshotsGallery extends StatelessWidget {
-  const _ProjectScreenshotsGallery({
-    required this.screenshots,
-    this.wideScreenshots = false,
-  });
+  const _ProjectScreenshotsGallery({required this.screenshots});
 
   final List<ProjectScreenshot> screenshots;
-  final bool wideScreenshots;
 
-  static const _mobileImageWidth = 160.0;
-  static const _mobileAspectRatio = 333 / 592;
-  static const _webImageWidth = 300.0;
-  static const _webAspectRatio = 1024 / 510;
+  static const _imageWidth = 160.0;
+  static const _imageHeight = 400.0;
 
   @override
   Widget build(BuildContext context) {
-    final imageWidth =
-        wideScreenshots ? _webImageWidth : _mobileImageWidth;
-    final aspectRatio =
-        wideScreenshots ? _webAspectRatio : _mobileAspectRatio;
-    final imageHeight = imageWidth / aspectRatio;
-
     return SizedBox(
-      height: imageHeight + 48,
+      height: _imageHeight + 48,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: screenshots.length,
@@ -305,27 +288,25 @@ class _ProjectScreenshotsGallery extends StatelessWidget {
         itemBuilder: (context, index) {
           final screenshot = screenshots[index];
           return SizedBox(
-            width: imageWidth,
+            width: _imageWidth,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AspectRatio(
-                  aspectRatio: aspectRatio,
+                SizedBox(
+                  width: _imageWidth,
+                  height: _imageHeight,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.border),
-                      color: AppColors.background,
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(11),
                       child: Image.asset(
                         screenshot.imagePath,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fit: wideScreenshots ? BoxFit.contain : BoxFit.cover,
-                        alignment: Alignment.center,
-                        filterQuality: FilterQuality.high,
+                        width: _imageWidth,
+                        height: _imageHeight,
+                        fit: BoxFit.fitWidth,
                       ),
                     ),
                   ),

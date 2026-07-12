@@ -62,6 +62,70 @@
       "appStoreLink": "https://apps.apple.com/us/app/tabby-ai-bookkeeper/id6743497417"
     },
     {
+      "id": "bookfolio",
+      "title": "Bookfolio",
+      "shortDescription": "Offline personal library manager and reading tracker for the books you own.",
+      "description": "Bookfolio is your personal book library — offline. Catalog and organize the books you own, want to read, and are reading right now without needing an internet connection. Track reading progress, sort by genre and bookshelf, keep wishlist titles in one place, and back up to Google Drive with Premium. A home library manager and reading tracker — not an ebook reader or bookstore. Your data stays on your device.",
+      "category": "Books & Reference",
+      "featured": true,
+      "tags": ["Flutter", "Android", "Offline", "Library", "Reading"],
+      "features": [
+        {
+          "title": "Personal Library",
+          "description": "Add books with rich details: title, authors, series, ISBN, format, and more."
+        },
+        {
+          "title": "Reading Tracker",
+          "description": "Set status (New, To read, Reading, Read, Wishlist), rate books, and update page progress."
+        },
+        {
+          "title": "Organize & Find",
+          "description": "Search, filter, and browse in grid or list view with custom genres and bookshelves."
+        },
+        {
+          "title": "Home Dashboard",
+          "description": "Quick overview of library, wishlist, currently reading, and books-by-genre charts."
+        },
+        {
+          "title": "Wishlist",
+          "description": "Dedicated wishlist tab — move titles to your library when you get them."
+        },
+        {
+          "title": "Premium Backup",
+          "description": "Google Drive backup, auto sync, restore, and merge when switching devices."
+        },
+        {
+          "title": "Privacy-First Offline",
+          "description": "Library stored locally — no account required unless you use optional Premium backup."
+        },
+        {
+          "title": "Light & Dark Theme",
+          "description": "Light, dark, or system theme with English and বাংলা (Bengali) support."
+        }
+      ],
+      "screenshots": [
+        {
+          "caption": "Home Dashboard",
+          "imagePath": "assets/projects/bookfolio/home.jpg"
+        },
+        {
+          "caption": "My Library",
+          "imagePath": "assets/projects/bookfolio/library.jpg"
+        },
+        {
+          "caption": "Manage Genres",
+          "imagePath": "assets/projects/bookfolio/genres.jpg"
+        },
+        {
+          "caption": "Settings",
+          "imagePath": "assets/projects/bookfolio/settings.jpg"
+        }
+      ],
+      "iconPath": "https://play-lh.googleusercontent.com/Zqmn-bnp0-6vw0wrMgeT9SHIgVE56yrkfz0qPCgsd3Ia-da0Z70WOvDD4A8j9eixCk8PKRms9HOePDjtvG_veQ=w480-h960-rw",
+      "isSvg": false,
+      "playStoreLink": "https://play.google.com/store/apps/details?id=com.marstechhouse.bookfolio"
+    },
+    {
       "id": "smart-sohay",
       "title": "Smart Sohay",
       "shortDescription": "AI-powered exam prep for SSC, HSC, admission & job exams in Bangladesh.",
