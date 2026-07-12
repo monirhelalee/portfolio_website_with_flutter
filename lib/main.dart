@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_portfolio_flutter/core/theme/app_theme.dart';
+import 'package:my_portfolio_flutter/core/theme/theme_controller.dart';
 import 'package:my_portfolio_flutter/features/home/view_model/home_view_model.dart';
 import 'package:provider/provider.dart';
 
@@ -19,13 +20,21 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<HomeViewModel>(
           create: (context) => HomeViewModel(),
         ),
+        ChangeNotifierProvider<ThemeController>(
+          create: (context) => ThemeController(),
+        ),
       ],
-      child: MaterialApp.router(
-        routerConfig: router,
-        title: 'Monir Haider — Portfolio',
-        debugShowCheckedModeBanner: false,
-        themeMode: ThemeMode.dark,
-        theme: AppTheme.dark,
+      child: Consumer<ThemeController>(
+        builder: (context, themeController, _) {
+          return MaterialApp.router(
+            routerConfig: router,
+            title: 'Monir Haider — Portfolio',
+            debugShowCheckedModeBanner: false,
+            themeMode: themeController.themeMode,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+          );
+        },
       ),
     );
   }

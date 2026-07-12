@@ -46,6 +46,8 @@ class _NavItemState extends State<_NavItem> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -66,7 +68,7 @@ class _NavItemState extends State<_NavItem> {
             widget.title,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   fontSize: 14,
-                  color: _hovered ? AppColors.accent : AppColors.textSecondary,
+                  color: _hovered ? AppColors.accent : colors.textSecondary,
                 ),
           ),
         ),

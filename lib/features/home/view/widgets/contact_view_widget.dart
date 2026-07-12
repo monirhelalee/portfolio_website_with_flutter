@@ -13,7 +13,7 @@ class ContactViewWidget extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.surface,
+      color: context.colors.surface,
       padding: EdgeInsets.symmetric(
         horizontal: padding,
         vertical: AppSpacing.xl,

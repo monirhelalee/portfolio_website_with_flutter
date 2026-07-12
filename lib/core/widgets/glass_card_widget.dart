@@ -24,16 +24,18 @@ class _GlassCardWidgetState extends State<GlassCardWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       padding: widget.padding,
       decoration: BoxDecoration(
-        color: _hovered ? AppColors.surfaceElevated : AppColors.surface,
+        color: _hovered ? colors.surfaceElevated : colors.surface,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         border: Border.all(
           color: _hovered
               ? AppColors.accent.withValues(alpha: 0.4)
-              : AppColors.border,
+              : colors.border,
         ),
         boxShadow: _hovered
             ? [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_portfolio_flutter/core/expotrs.dart';
 import 'package:my_portfolio_flutter/features/home/view/widgets/exports.dart';
+import 'package:provider/provider.dart';
 
 class NavigationBarWidget extends StatelessWidget {
   const NavigationBarWidget({
@@ -14,15 +15,18 @@ class NavigationBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final themeController = context.watch<ThemeController>();
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.85),
+        color: colors.surface.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: colors.shadow,
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -37,8 +41,21 @@ class NavigationBarWidget extends StatelessWidget {
           else
             IconButton(
               onPressed: onMenuTap,
-              icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+              icon: Icon(Icons.menu_rounded, color: colors.textPrimary),
             ),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: themeController.isDark
+                ? 'Switch to light theme'
+                : 'Switch to dark theme',
+            onPressed: themeController.toggle,
+            icon: Icon(
+              themeController.isDark
+                  ? Icons.light_mode_rounded
+                  : Icons.dark_mode_rounded,
+              color: colors.textPrimary,
+            ),
+          ),
         ],
       ),
     );

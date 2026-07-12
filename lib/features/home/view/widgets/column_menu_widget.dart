@@ -17,7 +17,7 @@ class ColumnMenuWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),

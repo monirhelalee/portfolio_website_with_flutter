@@ -73,6 +73,8 @@ class _SocialLinkState extends State<_SocialLink> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -85,10 +87,12 @@ class _SocialLinkState extends State<_SocialLink> {
           decoration: BoxDecoration(
             color: _hovered
                 ? AppColors.accent.withValues(alpha: 0.1)
-                : AppColors.background,
+                : colors.background,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: _hovered ? AppColors.accent.withValues(alpha: 0.3) : AppColors.border,
+              color: _hovered
+                  ? AppColors.accent.withValues(alpha: 0.3)
+                  : colors.border,
             ),
           ),
           child: Image.network(widget.iconUrl, width: 28, height: 28),

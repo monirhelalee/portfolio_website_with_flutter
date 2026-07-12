@@ -21,6 +21,8 @@ class _ProjectCartWidgetState extends State<ProjectCartWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -34,12 +36,12 @@ class _ProjectCartWidgetState extends State<ProjectCartWidget> {
           width: 250,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _hovered ? AppColors.surfaceElevated : AppColors.surface,
+            color: _hovered ? colors.surfaceElevated : colors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: _hovered
                   ? AppColors.accent.withValues(alpha: 0.4)
-                  : AppColors.border,
+                  : colors.border,
             ),
             boxShadow: _hovered
                 ? [
@@ -65,7 +67,7 @@ class _ProjectCartWidgetState extends State<ProjectCartWidget> {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       fontSize: 14,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                   const Spacer(),
@@ -89,14 +91,14 @@ class _ProjectCartWidgetState extends State<ProjectCartWidget> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.background.withValues(alpha: 0.92),
+                          color: colors.background.withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: AppColors.accent.withValues(alpha: 0.45),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
+                              color: colors.shadow,
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -157,7 +159,7 @@ class ProjectIcon extends StatelessWidget {
         width: size,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) =>
-            Icon(Icons.apps_rounded, size: size, color: AppColors.textMuted),
+            Icon(Icons.apps_rounded, size: size, color: context.colors.textMuted),
       ),
     );
   }

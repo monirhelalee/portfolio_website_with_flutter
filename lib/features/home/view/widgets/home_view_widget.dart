@@ -11,11 +11,12 @@ class HomeViewWidget extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final horizontalPadding = AppSpacing.sectionPadding(width);
     final isWide = Responsive.isDesktop(context) || Responsive.isTablet(context);
+    final colors = context.colors;
 
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: AppColors.heroGradient,
+      decoration: BoxDecoration(
+        gradient: colors.heroGradient,
       ),
       child: Stack(
         children: [
@@ -90,6 +91,8 @@ class HomeViewWidget extends StatelessWidget {
   }
 
   Widget _heroContent(BuildContext context) {
+    final colors = context.colors;
+
     return Column(
       crossAxisAlignment:
           Responsive.isMobile(context) ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -111,10 +114,10 @@ class HomeViewWidget extends StatelessWidget {
                 'Hello, World! 👋',
                 speed: const Duration(milliseconds: 80),
                 textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.photoYellow,
+                      color: colors.highlight,
                       fontSize: 14,
                     ) ??
-                    const TextStyle(color: AppColors.photoYellow),
+                    TextStyle(color: colors.highlight),
               ),
             ],
           ),
@@ -130,7 +133,7 @@ class HomeViewWidget extends StatelessWidget {
               style: Theme.of(context).textTheme.displayLarge?.copyWith(
                     fontSize: Responsive.isMobile(context) ? 36 : 56,
                     height: 1.1,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
             ),
             ShaderMask(
@@ -153,7 +156,7 @@ class HomeViewWidget extends StatelessWidget {
           textAlign: Responsive.isMobile(context) ? TextAlign.center : TextAlign.start,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 fontSize: Responsive.isMobile(context) ? 22 : 28,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w400,
               ),
         ),
@@ -163,7 +166,7 @@ class HomeViewWidget extends StatelessWidget {
           textAlign: Responsive.isMobile(context) ? TextAlign.center : TextAlign.start,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 fontSize: 17,
-                color: AppColors.textMuted,
+                color: colors.textMuted,
               ),
         ),
         const SizedBox(height: AppSpacing.lg),

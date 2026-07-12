@@ -15,7 +15,7 @@ class ProjectViewWidget extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.background,
+      color: context.colors.background,
       padding: EdgeInsets.symmetric(
         horizontal: padding,
         vertical: AppSpacing.xl,

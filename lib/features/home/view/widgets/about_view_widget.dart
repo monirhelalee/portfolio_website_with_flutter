@@ -11,10 +11,11 @@ class AboutViewWidget extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final padding = AppSpacing.sectionPadding(width);
     final isWide = Responsive.isDesktop(context) || Responsive.isTablet(context);
+    final colors = context.colors;
 
     return Container(
       width: double.infinity,
-      color: AppColors.background,
+      color: colors.background,
       padding: EdgeInsets.symmetric(
         horizontal: padding,
         vertical: AppSpacing.xl,
@@ -103,7 +104,7 @@ class AboutViewWidget extends StatelessWidget {
             'Feel free to connect or follow',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontStyle: FontStyle.italic,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
           ),
           const SizedBox(height: AppSpacing.sm),

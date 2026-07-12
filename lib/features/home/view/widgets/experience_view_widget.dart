@@ -13,10 +13,11 @@ class ExperienceViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final padding = AppSpacing.sectionPadding(width);
+    final colors = context.colors;
 
     return Container(
       width: double.infinity,
-      color: AppColors.surface,
+      color: colors.surface,
       padding: EdgeInsets.symmetric(
         horizontal: padding,
         vertical: AppSpacing.xl,
@@ -58,7 +59,7 @@ class ExperienceViewWidget extends StatelessWidget {
                         .map((item) => _buildTimelineItem(context, item))
                         .toList(),
                     stripColor: AppColors.accent,
-                    dividerCircleColor: AppColors.textPrimary,
+                    dividerCircleColor: colors.textPrimary,
                     spaceBetweenItems: Responsive.isMobile(context) ? 40 : 20,
                   );
                 },
@@ -71,25 +72,27 @@ class ExperienceViewWidget extends StatelessWidget {
   }
 
   TimelineItem _buildTimelineItem(BuildContext context, ExperienceItem item) {
+    final colors = context.colors;
+
     return TimelineItem(
       title: item.company,
       subtitle: item.role,
-      icon: Icon(item.icon, color: AppColors.background),
+      icon: Icon(item.icon, color: colors.background),
       bubbleColor: item.color,
       description: item.periodLabel,
       titleStyle: TextStyle(
         fontSize: Responsive.isMobile(context) ? 14 : 18,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
+        color: colors.textPrimary,
       ),
       subtitleStyle: TextStyle(
         fontSize: Responsive.isMobile(context) ? 12 : 15,
         fontWeight: FontWeight.w500,
-        color: AppColors.textSecondary,
+        color: colors.textSecondary,
       ),
       descriptionStyle: TextStyle(
         fontSize: Responsive.isMobile(context) ? 10 : 12,
-        color: AppColors.textMuted,
+        color: colors.textMuted,
       ),
     );
   }

@@ -27,6 +27,8 @@ class _SkillCartWidgetState extends State<SkillCartWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -38,12 +40,12 @@ class _SkillCartWidgetState extends State<SkillCartWidget> {
         decoration: BoxDecoration(
           color: _hovered
               ? AppColors.accent.withValues(alpha: 0.08)
-              : AppColors.background,
+              : colors.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: _hovered
                 ? AppColors.accent.withValues(alpha: 0.35)
-                : AppColors.border,
+                : colors.border,
           ),
         ),
         child: Column(
@@ -58,7 +60,7 @@ class _SkillCartWidgetState extends State<SkillCartWidget> {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     fontSize: 10,
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
             ),
           ],

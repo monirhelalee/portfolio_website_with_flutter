@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:my_portfolio_flutter/core/expotrs.dart';
 
 class NameWidget extends StatelessWidget {
   const NameWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Row(
       children: [
         const Icon(
@@ -18,7 +21,7 @@ class NameWidget extends StatelessWidget {
           'Monir',
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 fontSize: 24,
-                color: Colors.white,
+                color: colors.textPrimary,
               ),
         ),
         const SizedBox(
@@ -28,7 +31,7 @@ class NameWidget extends StatelessWidget {
           'Haider Helaee',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontSize: 24,
-                color: Colors.white70,
+                color: colors.textSecondary,
               ),
         ),
       ],

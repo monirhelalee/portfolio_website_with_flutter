@@ -15,7 +15,7 @@ void _showBottomSheet(BuildContext context, ProjectItem project) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -64,14 +64,16 @@ class _ProjectDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return SingleChildScrollView(
       controller: scrollController,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (scrollController != null) _buildDragHandle(),
-          _buildHeader(context),
+          if (scrollController != null) _buildDragHandle(colors),
+          _buildHeader(context, colors),
           if (project.category != null) ...[
             const SizedBox(height: AppSpacing.sm),
             _CategoryChip(label: project.category!),
@@ -95,7 +97,7 @@ class _ProjectDetailContent extends StatelessWidget {
             Text(
               project.contribution!,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
             ),
           ],
@@ -205,21 +207,21 @@ class _ProjectDetailContent extends StatelessWidget {
     );
   }
 
-  Widget _buildDragHandle() {
+  Widget _buildDragHandle(AppColors colors) {
     return Center(
       child: Container(
         width: 40,
         height: 4,
         margin: const EdgeInsets.only(bottom: AppSpacing.md),
         decoration: BoxDecoration(
-          color: AppColors.border,
+          color: colors.border,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, AppColors colors) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -235,7 +237,7 @@ class _ProjectDetailContent extends StatelessWidget {
                   child: Text(
                     'Featured',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: AppColors.photoYellow,
+                          color: colors.highlight,
                           fontSize: 12,
                         ),
                   ),
@@ -252,7 +254,7 @@ class _ProjectDetailContent extends StatelessWidget {
                   child: Text(
                     project.shortDescription!,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                   ),
                 ),
@@ -262,7 +264,7 @@ class _ProjectDetailContent extends StatelessWidget {
         if (scrollController == null)
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+            icon: Icon(Icons.close_rounded, color: colors.textMuted),
           ),
       ],
     );
@@ -279,6 +281,8 @@ class _ProjectScreenshotsGallery extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return SizedBox(
       height: _imageHeight + 48,
       child: ListView.separated(
@@ -298,7 +302,7 @@ class _ProjectScreenshotsGallery extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: colors.border),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(11),
@@ -318,7 +322,7 @@ class _ProjectScreenshotsGallery extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                         height: 1.3,
                       ),
                 ),
@@ -363,17 +367,19 @@ class _TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: colors.background,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               fontSize: 12,
             ),
       ),

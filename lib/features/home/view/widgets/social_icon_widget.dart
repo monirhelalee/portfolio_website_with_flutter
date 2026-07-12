@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_portfolio_flutter/core/expotrs.dart';
 
 class SocialIconWidget extends StatefulWidget {
   const SocialIconWidget({
@@ -41,7 +42,7 @@ class _SocialIconWidgetState extends State<SocialIconWidget> {
           padding: const EdgeInsets.all(2),
           duration: const Duration(milliseconds: 100),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(100),
           ),
           child: widget.isNetworkImage
@@ -61,6 +62,5 @@ class _SocialIconWidgetState extends State<SocialIconWidget> {
         ),
       ),
     );
-    ;
   }
 }
