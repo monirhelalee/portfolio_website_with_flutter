@@ -7,11 +7,27 @@ abstract final class AppTheme {
 
   static ThemeData get light => _build(AppColors.light, Brightness.light);
 
+  static TextStyle monoStyle(
+    BuildContext context, {
+    double fontSize = 12,
+    FontWeight fontWeight = FontWeight.w500,
+    double letterSpacing = 0.8,
+    Color? color,
+  }) {
+    return GoogleFonts.jetBrainsMono(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      color: color ?? context.colors.textMuted,
+    );
+  }
+
   static ThemeData _build(AppColors colors, Brightness brightness) {
     final base = brightness == Brightness.dark
         ? ThemeData.dark()
         : ThemeData.light();
-    final baseTextTheme = GoogleFonts.interTextTheme(base.textTheme);
+    final bodyTheme = GoogleFonts.interTextTheme(base.textTheme);
+    final displayTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme);
     final isDark = brightness == Brightness.dark;
 
     return ThemeData(
@@ -21,7 +37,7 @@ abstract final class AppTheme {
       extensions: [colors],
       colorScheme: ColorScheme(
         brightness: brightness,
-        primary: AppColors.accent,
+        primary: colors.accent,
         onPrimary: Colors.white,
         secondary: AppColors.accentSecondary,
         onSecondary: colors.background,
@@ -30,60 +46,113 @@ abstract final class AppTheme {
         error: const Color(0xFFEF4444),
         onError: Colors.white,
       ),
-      textTheme: baseTextTheme.copyWith(
-        displayLarge: baseTextTheme.displayLarge?.copyWith(
-          color: colors.textPrimary,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -1.5,
-        ),
-        headlineLarge: baseTextTheme.headlineLarge?.copyWith(
+      textTheme: bodyTheme.copyWith(
+        displayLarge: displayTheme.displayLarge?.copyWith(
           color: colors.textPrimary,
           fontWeight: FontWeight.w700,
+          letterSpacing: -1.8,
+          height: 1.06,
+        ),
+        displayMedium: displayTheme.displayMedium?.copyWith(
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -1.2,
+          height: 1.1,
+        ),
+        headlineLarge: displayTheme.headlineLarge?.copyWith(
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.9,
+          height: 1.15,
+        ),
+        headlineMedium: displayTheme.headlineMedium?.copyWith(
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w600,
           letterSpacing: -0.5,
+          height: 1.2,
         ),
-        headlineMedium: baseTextTheme.headlineMedium?.copyWith(
+        titleLarge: displayTheme.titleLarge?.copyWith(
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
+        ),
+        titleMedium: displayTheme.titleMedium?.copyWith(
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+        titleSmall: displayTheme.titleSmall?.copyWith(
           color: colors.textPrimary,
           fontWeight: FontWeight.w600,
         ),
-        titleLarge: baseTextTheme.titleLarge?.copyWith(
-          color: colors.textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-        bodyLarge: baseTextTheme.bodyLarge?.copyWith(
+        bodyLarge: bodyTheme.bodyLarge?.copyWith(
           color: colors.textSecondary,
+          fontSize: 16,
           height: 1.7,
         ),
-        bodyMedium: baseTextTheme.bodyMedium?.copyWith(
+        bodyMedium: bodyTheme.bodyMedium?.copyWith(
           color: colors.textSecondary,
+          fontSize: 14.5,
           height: 1.6,
         ),
-        labelLarge: baseTextTheme.labelLarge?.copyWith(
+        bodySmall: bodyTheme.bodySmall?.copyWith(
+          color: colors.textMuted,
+          fontSize: 13,
+          height: 1.5,
+        ),
+        labelLarge: bodyTheme.labelLarge?.copyWith(
+          color: colors.textPrimary,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.5,
+          letterSpacing: 0.1,
+        ),
+        labelSmall: bodyTheme.labelSmall?.copyWith(
+          color: colors.textMuted,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.2,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
+          backgroundColor: colors.textPrimary,
+          foregroundColor: colors.background,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: const TextStyle(
+          textStyle: GoogleFonts.inter(
             fontWeight: FontWeight.w600,
-            fontSize: 15,
+            fontSize: 14,
+            letterSpacing: -0.1,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.textPrimary,
+          backgroundColor: colors.surface,
           side: BorderSide(color: colors.border),
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          textStyle: GoogleFonts.inter(
+            fontWeight: FontWeight.w500,
+            fontSize: 14,
+            letterSpacing: -0.1,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: colors.textSecondary,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          textStyle: GoogleFonts.inter(
+            fontWeight: FontWeight.w500,
+            fontSize: 14,
           ),
         ),
       ),
@@ -96,6 +165,7 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(
         color: colors.border,
         thickness: 1,
+        space: 1,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surface,

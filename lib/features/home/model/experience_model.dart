@@ -48,18 +48,34 @@ class ExperienceItem {
         isPresent: isPresent,
       );
 
+  String get rangeLabel => ExperiencePeriodFormatter.formatRange(
+        startYear: startYear,
+        startMonth: startMonth,
+        endYear: endYear,
+        endMonth: endMonth,
+        isPresent: isPresent,
+      );
+
+  String get durationLabel => ExperiencePeriodFormatter.formatDuration(
+        startYear: startYear,
+        startMonth: startMonth,
+        endYear: endYear,
+        endMonth: endMonth,
+        isPresent: isPresent,
+      );
+
   Color get color => _bubbleColorFromName(bubbleColor);
 
   IconData get icon =>
-      isCurrent ? Icons.work : Icons.work_history_rounded;
+      isCurrent ? Icons.work_outline_rounded : Icons.work_history_outlined;
 
   static Color _bubbleColorFromName(String name) {
     return switch (name) {
-      'green' => Colors.green,
-      'lightGreen' => Colors.lightGreen,
-      'yellow' => Colors.yellow,
-      'purple' => Colors.purple,
-      'blueAccent' => Colors.blueAccent,
+      'green' => const Color(0xFF10B981),
+      'lightGreen' => const Color(0xFF34D399),
+      'yellow' => const Color(0xFFF59E0B),
+      'purple' => const Color(0xFF8B5CF6),
+      'blueAccent' => const Color(0xFF3B82F6),
       _ => Colors.grey,
     };
   }
@@ -99,6 +115,48 @@ class ExperiencePeriodFormatter {
     'December',
   ];
 
+  static const _shortMonthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  static String formatRange({
+    required int startYear,
+    required int startMonth,
+    int? endYear,
+    int? endMonth,
+    bool isPresent = false,
+  }) {
+    final startLabel = '${_shortMonthNames[startMonth - 1]} $startYear';
+    final endLabel =
+        isPresent ? 'Present' : '${_shortMonthNames[endMonth! - 1]} $endYear';
+    return '$startLabel — $endLabel';
+  }
+
+  static String formatDuration({
+    required int startYear,
+    required int startMonth,
+    int? endYear,
+    int? endMonth,
+    bool isPresent = false,
+  }) {
+    final effectiveEndYear = isPresent ? DateTime.now().year : endYear!;
+    final effectiveEndMonth = isPresent ? DateTime.now().month : endMonth!;
+    return _formatMonthsPlain(
+      _monthsBetween(startYear, startMonth, effectiveEndYear, effectiveEndMonth),
+    );
+  }
+
   static String format({
     required int startYear,
     required int startMonth,
@@ -113,14 +171,8 @@ class ExperiencePeriodFormatter {
     final effectiveEndYear = isPresent ? DateTime.now().year : endYear!;
     final effectiveEndMonth = isPresent ? DateTime.now().month : endMonth!;
 
-    final duration = _formatMonths(
-      _monthsBetween(
-        startYear,
-        startMonth,
-        effectiveEndYear,
-        effectiveEndMonth,
-      ),
-    );
+    final duration =
+        '(${_formatMonthsPlain(_monthsBetween(startYear, startMonth, effectiveEndYear, effectiveEndMonth))})';
 
     return '$startLabel to $endLabel $duration';
   }
@@ -134,9 +186,9 @@ class ExperiencePeriodFormatter {
     return (endYear - startYear) * 12 + (endMonth - startMonth);
   }
 
-  static String _formatMonths(int totalMonths) {
+  static String _formatMonthsPlain(int totalMonths) {
     if (totalMonths <= 0) {
-      return '(0 months)';
+      return '1 mo';
     }
 
     final years = totalMonths ~/ 12;
@@ -144,12 +196,12 @@ class ExperiencePeriodFormatter {
     final parts = <String>[];
 
     if (years > 0) {
-      parts.add('$years ${years == 1 ? 'year' : 'years'}');
+      parts.add('$years ${years == 1 ? 'yr' : 'yrs'}');
     }
     if (months > 0) {
-      parts.add('$months ${months == 1 ? 'month' : 'months'}');
+      parts.add('$months ${months == 1 ? 'mo' : 'mos'}');
     }
 
-    return '(${parts.join(' ')})';
+    return parts.join(' ');
   }
 }

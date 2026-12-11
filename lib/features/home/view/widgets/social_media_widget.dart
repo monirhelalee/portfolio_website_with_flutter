@@ -2,73 +2,111 @@ import 'package:flutter/material.dart';
 import 'package:my_portfolio_flutter/core/expotrs.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+class SocialChannel {
+  const SocialChannel({
+    required this.name,
+    required this.handle,
+    required this.url,
+    required this.icon,
+    this.isEmail = false,
+  });
+
+  final String name;
+  final String handle;
+  final String url;
+  final IconData icon;
+  final bool isEmail;
+}
+
 class SocialMediaWidget extends StatelessWidget {
-  const SocialMediaWidget({super.key});
+  const SocialMediaWidget({super.key, this.compact = false});
+
+  final bool compact;
+
+  static const channels = <SocialChannel>[
+    SocialChannel(
+      name: 'GitHub',
+      handle: '@monirhelalee',
+      url: 'https://github.com/monirhelalee',
+      icon: Icons.code_rounded,
+    ),
+    SocialChannel(
+      name: 'LinkedIn',
+      handle: 'in/helalee',
+      url: 'https://www.linkedin.com/in/helalee/',
+      icon: Icons.business_center_outlined,
+    ),
+    SocialChannel(
+      name: 'Email',
+      handle: Constant.contactEmail,
+      url: 'mailto:${Constant.contactEmail}',
+      icon: Icons.mail_outline_rounded,
+      isEmail: true,
+    ),
+    SocialChannel(
+      name: 'WhatsApp',
+      handle: Constant.whatsappNumber,
+      url: 'https://wa.me/${Constant.whatsappNumber}',
+      icon: Icons.chat_bubble_outline_rounded,
+    ),
+    SocialChannel(
+      name: 'X / Twitter',
+      handle: '@MonirHelale',
+      url: 'https://twitter.com/MonirHelale',
+      icon: Icons.alternate_email_rounded,
+    ),
+    SocialChannel(
+      name: 'Facebook',
+      handle: 'm.h.helalee',
+      url: 'https://www.facebook.com/m.h.helalee',
+      icon: Icons.public_rounded,
+    ),
+    SocialChannel(
+      name: 'Instagram',
+      handle: '@m.h.helalee',
+      url: 'https://www.instagram.com/m.h.helalee/',
+      icon: Icons.camera_alt_outlined,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final visibleChannels = compact ? channels.take(5).toList() : channels;
+
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        _SocialLink(
-          onTap: () => _launch(Uri(
-            scheme: 'mailto',
-            path: 'mdmonirhelale@gmail.com',
-          )),
-          iconUrl:
-              'https://img.icons8.com/external-others-inmotus-design/67/external-Email-round-icons-others-inmotus-design.png',
-        ),
-        _SocialLink(
-          onTap: () => _launch(Uri.parse('https://www.facebook.com/m.h.helalee')),
-          iconUrl: 'https://img.icons8.com/fluency/96/facebook-circled.png',
-        ),
-        _SocialLink(
-          onTap: () =>
-              _launch(Uri.parse('https://www.instagram.com/m.h.helalee/')),
-          iconUrl: 'https://img.icons8.com/fluency/96/instagram-new.png',
-        ),
-        _SocialLink(
-          onTap: () =>
-              _launch(Uri.parse('https://www.linkedin.com/in/helalee/')),
-          iconUrl: 'https://img.icons8.com/fluency/96/linkedin.png',
-        ),
-        _SocialLink(
-          onTap: () =>
-              _launch(Uri.parse('https://github.com/monirhelalee')),
-          iconUrl: 'https://img.icons8.com/sf-black-filled/128/github.png',
-        ),
-        _SocialLink(
-          onTap: () =>
-              _launch(Uri.parse('https://twitter.com/MonirHelale')),
-          iconUrl: 'https://img.icons8.com/ios-glyphs/90/twitterx--v2.png',
-        ),
-        _SocialLink(
-          onTap: () => _launch(Uri.parse('https://wa.me/+8801786416417')),
-          iconUrl: 'https://img.icons8.com/color/96/whatsapp--v1.png',
-        ),
+        for (final channel in visibleChannels)
+          _SocialChip(
+            channel: channel,
+            onTap: () => launchChannel(channel),
+          ),
       ],
     );
   }
 
-  Future<void> _launch(Uri uri) async {
+  static Future<void> launchChannel(SocialChannel channel) async {
+    final uri = channel.isEmail
+        ? Uri(scheme: 'mailto', path: Constant.contactEmail)
+        : Uri.parse(channel.url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     }
   }
 }
 
-class _SocialLink extends StatefulWidget {
-  const _SocialLink({required this.onTap, required this.iconUrl});
+class _SocialChip extends StatefulWidget {
+  const _SocialChip({required this.channel, required this.onTap});
 
+  final SocialChannel channel;
   final VoidCallback onTap;
-  final String iconUrl;
 
   @override
-  State<_SocialLink> createState() => _SocialLinkState();
+  State<_SocialChip> createState() => _SocialChipState();
 }
 
-class _SocialLinkState extends State<_SocialLink> {
+class _SocialChipState extends State<_SocialChip> {
   bool _hovered = false;
 
   @override
@@ -76,26 +114,41 @@ class _SocialLinkState extends State<_SocialLink> {
     final colors = context.colors;
 
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: InkWell(
+      child: GestureDetector(
         onTap: widget.onTap,
-        borderRadius: BorderRadius.circular(10),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           decoration: BoxDecoration(
-            color: _hovered
-                ? AppColors.accent.withValues(alpha: 0.1)
-                : colors.background,
-            borderRadius: BorderRadius.circular(10),
+            color: _hovered ? colors.surfaceElevated : colors.background,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: _hovered
-                  ? AppColors.accent.withValues(alpha: 0.3)
-                  : colors.border,
+              color: _hovered ? colors.borderStrong : colors.border,
             ),
           ),
-          child: Image.network(widget.iconUrl, width: 28, height: 28),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                widget.channel.icon,
+                size: 14,
+                color: _hovered ? colors.accent : colors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                widget.channel.name,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color:
+                          _hovered ? colors.textPrimary : colors.textSecondary,
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );

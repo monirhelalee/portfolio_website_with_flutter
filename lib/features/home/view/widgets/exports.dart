@@ -1,4 +1,5 @@
 export 'about_view_widget.dart';
+export 'bd_analog_clock_widget.dart';
 export 'contact_view_widget.dart';
 export 'column_menu_widget.dart';
 export 'experience_view_widget.dart';
@@ -6,6 +7,7 @@ export 'footer_view_widget.dart';
 export 'home_view_widget.dart';
 export 'logo_section_widget.dart';
 export 'logo_widget.dart';
+export 'moving_globe_widget.dart';
 export 'name_widget.dart';
 export 'navigation_bar_widget.dart';
 export 'project_card_widget.dart';
