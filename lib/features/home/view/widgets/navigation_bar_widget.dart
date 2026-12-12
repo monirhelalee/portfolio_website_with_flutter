@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:my_portfolio_flutter/core/expotrs.dart';
 import 'package:my_portfolio_flutter/features/home/view/widgets/exports.dart';
@@ -27,67 +25,61 @@ class NavigationBarWidget extends StatelessWidget {
     final isWide = Responsive.isDesktop(context) || Responsive.isTablet(context);
     final isDesktop = Responsive.isDesktop(context);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(
-            horizontal: isWide ? 18 : 12,
-            vertical: 10,
-          ),
-          decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: isScrolled ? 0.92 : 0.78),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isScrolled ? colors.borderStrong : colors.border,
-            ),
-            boxShadow: isScrolled
-                ? [
-                    BoxShadow(
-                      color: colors.shadow,
-                      blurRadius: 24,
-                      offset: const Offset(0, 8),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            children: [
-              LogoWidget(onSectionTap: () => onSectionTap(0)),
-              const Spacer(),
-              if (isWide) ...[
-                RowMenuWidget(
-                  activeIndex: activeIndex,
-                  onSectionTap: onSectionTap,
-                ),
-                const Spacer(),
-              ],
-              if (isDesktop) ...[
-                _ResumeNavButton(onTap: _openResume),
-                const SizedBox(width: 8),
-              ],
-              _SquareIconButton(
-                tooltip: themeController.isDark
-                    ? 'Switch to light mode'
-                    : 'Switch to dark mode',
-                onTap: themeController.toggle,
-                icon: themeController.isDark
-                    ? Icons.light_mode_outlined
-                    : Icons.dark_mode_outlined,
-              ),
-              if (!isWide) ...[
-                const SizedBox(width: 8),
-                _SquareIconButton(
-                  tooltip: 'Open navigation menu',
-                  onTap: onMenuTap,
-                  icon: Icons.menu_rounded,
-                ),
-              ],
-            ],
-          ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: EdgeInsets.symmetric(
+        horizontal: isWide ? 18 : 12,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface.withValues(alpha: isScrolled ? 0.96 : 0.90),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isScrolled ? colors.borderStrong : colors.border,
         ),
+        boxShadow: isScrolled
+            ? [
+                BoxShadow(
+                  color: colors.shadow,
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
+      ),
+      child: Row(
+        children: [
+          LogoWidget(onSectionTap: () => onSectionTap(0)),
+          const Spacer(),
+          if (isWide) ...[
+            RowMenuWidget(
+              activeIndex: activeIndex,
+              onSectionTap: onSectionTap,
+            ),
+            const Spacer(),
+          ],
+          if (isDesktop) ...[
+            _ResumeNavButton(onTap: _openResume),
+            const SizedBox(width: 8),
+          ],
+          _SquareIconButton(
+            tooltip: themeController.isDark
+                ? 'Switch to light mode'
+                : 'Switch to dark mode',
+            onTap: themeController.toggle,
+            icon: themeController.isDark
+                ? Icons.light_mode_outlined
+                : Icons.dark_mode_outlined,
+          ),
+          if (!isWide) ...[
+            const SizedBox(width: 8),
+            _SquareIconButton(
+              tooltip: 'Open navigation menu',
+              onTap: onMenuTap,
+              icon: Icons.menu_rounded,
+            ),
+          ],
+        ],
       ),
     );
   }

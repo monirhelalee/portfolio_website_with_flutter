@@ -210,8 +210,9 @@ class _AvailabilityBadgeState extends State<_AvailabilityBadge>
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    return RepaintBoundary(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(100),
@@ -257,6 +258,7 @@ class _AvailabilityBadgeState extends State<_AvailabilityBadge>
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -321,7 +323,8 @@ class _EditorialPortraitCardState extends State<_EditorialPortraitCard> {
                           Constant.profilePortrait,
                           fit: BoxFit.cover,
                           alignment: const Alignment(0.35, 0),
-                          filterQuality: FilterQuality.high,
+                          cacheWidth: 840,
+                          filterQuality: FilterQuality.medium,
                         ),
                       ),
                     ),

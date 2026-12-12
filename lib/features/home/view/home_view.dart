@@ -20,9 +20,13 @@ class _HomeViewState extends State<HomeView> {
   final List<GlobalKey> _sectionKeys =
       List.generate(_sectionCount, (_) => GlobalKey());
 
-  int _activeSection = 0;
-  bool _isScrolled = false;
-  double _scrollProgress = 0;
+  // ValueNotifiers isolate scroll updates to only the tiny progress bar & nav,
+  // avoiding full-page rebuilds while scrolling.
+  final ValueNotifier<int> _activeSection = ValueNotifier<int>(0);
+  final ValueNotifier<bool> _isScrolled = ValueNotifier<bool>(false);
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
+
+  double _lastCheckedOffset = -100;
 
   @override
   void initState() {
@@ -34,6 +38,9 @@ class _HomeViewState extends State<HomeView> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _activeSection.dispose();
+    _isScrolled.dispose();
+    _scrollProgress.dispose();
     super.dispose();
   }
 
@@ -43,9 +50,27 @@ class _HomeViewState extends State<HomeView> {
     final offset = _scrollController.offset;
     final maxExtent = _scrollController.position.maxScrollExtent;
     final progress = maxExtent > 0 ? (offset / maxExtent).clamp(0.0, 1.0) : 0.0;
-    final scrolled = offset > 24;
-    final topInset = _topScrollInset() + 90;
 
+    if ((progress - _scrollProgress.value).abs() > 0.005 ||
+        progress == 0 ||
+        progress == 1) {
+      _scrollProgress.value = progress;
+    }
+
+    final scrolled = offset > 24;
+    if (scrolled != _isScrolled.value) {
+      _isScrolled.value = scrolled;
+    }
+
+    // Only run RenderBox geometry checks when scrolled meaningfully.
+    if ((offset - _lastCheckedOffset).abs() < 32 &&
+        offset > 0 &&
+        offset < maxExtent - 40) {
+      return;
+    }
+    _lastCheckedOffset = offset;
+
+    final topInset = _topScrollInset() + 90;
     int nextActive = 0;
     for (var i = 0; i < _sectionKeys.length; i++) {
       final sectionOffset = SectionScroller.offsetForKey(
@@ -62,14 +87,8 @@ class _HomeViewState extends State<HomeView> {
       nextActive = _sectionCount - 1;
     }
 
-    if (scrolled != _isScrolled ||
-        nextActive != _activeSection ||
-        (progress - _scrollProgress).abs() > 0.004) {
-      setState(() {
-        _isScrolled = scrolled;
-        _activeSection = nextActive;
-        _scrollProgress = progress;
-      });
+    if (nextActive != _activeSection.value) {
+      _activeSection.value = nextActive;
     }
   }
 
@@ -113,43 +132,57 @@ class _HomeViewState extends State<HomeView> {
     return Scaffold(
       key: _scaffoldKey,
       extendBodyBehindAppBar: true,
-      endDrawer: ColumnMenuWidget(
-        activeIndex: _activeSection,
-        onSectionTap: _scrollToSection,
+      endDrawer: ValueListenableBuilder<int>(
+        valueListenable: _activeSection,
+        builder: (context, activeIndex, _) => ColumnMenuWidget(
+          activeIndex: activeIndex,
+          onSectionTap: _scrollToSection,
+        ),
       ),
       body: Stack(
         children: [
           SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
             controller: _scrollController,
             child: Column(
               key: _columnKey,
               children: [
-                KeyedSubtree(
-                  key: _sectionKeys[0],
-                  child: HomeViewWidget(
-                    onExploreWork: () => _scrollToSection(3),
-                    onContactTap: () => _scrollToSection(4),
+                RepaintBoundary(
+                  child: KeyedSubtree(
+                    key: _sectionKeys[0],
+                    child: HomeViewWidget(
+                      onExploreWork: () => _scrollToSection(3),
+                      onContactTap: () => _scrollToSection(4),
+                    ),
                   ),
                 ),
-                KeyedSubtree(
-                  key: _sectionKeys[1],
-                  child: const AboutViewWidget(),
+                RepaintBoundary(
+                  child: KeyedSubtree(
+                    key: _sectionKeys[1],
+                    child: const AboutViewWidget(),
+                  ),
                 ),
-                KeyedSubtree(
-                  key: _sectionKeys[2],
-                  child: const ExperienceViewWidget(),
+                RepaintBoundary(
+                  child: KeyedSubtree(
+                    key: _sectionKeys[2],
+                    child: const ExperienceViewWidget(),
+                  ),
                 ),
-                KeyedSubtree(
-                  key: _sectionKeys[3],
-                  child: const ProjectViewWidget(),
+                RepaintBoundary(
+                  child: KeyedSubtree(
+                    key: _sectionKeys[3],
+                    child: const ProjectViewWidget(),
+                  ),
                 ),
-                KeyedSubtree(
-                  key: _sectionKeys[4],
-                  child: const ContactViewWidget(),
+                RepaintBoundary(
+                  child: KeyedSubtree(
+                    key: _sectionKeys[4],
+                    child: const ContactViewWidget(),
+                  ),
                 ),
-                FooterViewWidget(
-                  onSectionTap: _scrollToSection,
+                RepaintBoundary(
+                  child: FooterViewWidget(
+                    onSectionTap: _scrollToSection,
+                  ),
                 ),
               ],
             ),
@@ -159,18 +192,23 @@ class _HomeViewState extends State<HomeView> {
             left: 0,
             right: 0,
             child: IgnorePointer(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: _scrollProgress,
-                  child: Container(
-                    height: 2.5,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          context.colors.accent,
-                          context.colors.statusGreen,
-                        ],
+              child: RepaintBoundary(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _scrollProgress,
+                  builder: (context, progress, _) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: progress,
+                      child: Container(
+                        height: 2.5,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              context.colors.accent,
+                              context.colors.statusGreen,
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -194,13 +232,23 @@ class _HomeViewState extends State<HomeView> {
                     constraints: BoxConstraints(
                       maxWidth: AppSpacing.contentMaxWidth(width),
                     ),
-                    child: NavigationBarWidget(
-                      key: _navBarKey,
-                      activeIndex: _activeSection,
-                      isScrolled: _isScrolled,
-                      onSectionTap: _scrollToSection,
-                      onMenuTap: () =>
-                          _scaffoldKey.currentState?.openEndDrawer(),
+                    child: RepaintBoundary(
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: _activeSection,
+                        builder: (context, activeIndex, _) =>
+                            ValueListenableBuilder<bool>(
+                          valueListenable: _isScrolled,
+                          builder: (context, isScrolled, _) =>
+                              NavigationBarWidget(
+                            key: _navBarKey,
+                            activeIndex: activeIndex,
+                            isScrolled: isScrolled,
+                            onSectionTap: _scrollToSection,
+                            onMenuTap: () =>
+                                _scaffoldKey.currentState?.openEndDrawer(),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

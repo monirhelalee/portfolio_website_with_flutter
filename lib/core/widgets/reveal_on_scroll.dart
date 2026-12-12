@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 
 /// Smoothly reveals its [child] with a subtle fade + vertical slide once it
 /// enters the viewport (with optional stagger [delay]).
+///
+/// Throttles scroll visibility checks so dozens of instances never cause
+/// per-pixel RenderBox layout walks on mobile browsers.
 class RevealOnScroll extends StatefulWidget {
   const RevealOnScroll({
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 560),
-    this.offsetY = 20,
+    this.duration = const Duration(milliseconds: 520),
+    this.offsetY = 18,
     this.animateImmediately = false,
   });
 
@@ -47,6 +50,7 @@ class _RevealOnScrollState extends State<RevealOnScroll>
   ScrollPosition? _scrollPosition;
   Timer? _delayTimer;
   bool _triggered = false;
+  double _lastScrollOffset = -1000;
 
   @override
   void initState() {
@@ -63,10 +67,12 @@ class _RevealOnScrollState extends State<RevealOnScroll>
   void _attachScrollListener() {
     final newPosition = Scrollable.maybeOf(context)?.position;
     if (newPosition == _scrollPosition) return;
-    _scrollPosition?.removeListener(_checkVisibility);
+    _scrollPosition?.removeListener(_onScroll);
+    _scrollPosition?.isScrollingNotifier.removeListener(_onScrollStateChanged);
     _scrollPosition = newPosition;
     if (!_triggered) {
-      _scrollPosition?.addListener(_checkVisibility);
+      _scrollPosition?.addListener(_onScroll);
+      _scrollPosition?.isScrollingNotifier.addListener(_onScrollStateChanged);
     }
   }
 
@@ -80,6 +86,21 @@ class _RevealOnScrollState extends State<RevealOnScroll>
     _checkVisibility();
   }
 
+  void _onScroll() {
+    if (_triggered || _scrollPosition == null) return;
+    final current = _scrollPosition!.pixels;
+    if ((current - _lastScrollOffset).abs() < 48) return;
+    _lastScrollOffset = current;
+    _checkVisibility();
+  }
+
+  void _onScrollStateChanged() {
+    if (_triggered || _scrollPosition == null) return;
+    if (!_scrollPosition!.isScrollingNotifier.value) {
+      _checkVisibility();
+    }
+  }
+
   void _checkVisibility() {
     if (!mounted || _triggered) return;
 
@@ -89,7 +110,7 @@ class _RevealOnScrollState extends State<RevealOnScroll>
     final topY = renderObject.localToGlobal(Offset.zero).dy;
     final viewportHeight = MediaQuery.sizeOf(context).height;
 
-    if (topY <= viewportHeight * 1.02) {
+    if (topY <= viewportHeight * 1.04) {
       _triggerReveal();
     }
   }
@@ -97,7 +118,8 @@ class _RevealOnScrollState extends State<RevealOnScroll>
   void _triggerReveal() {
     if (_triggered) return;
     _triggered = true;
-    _scrollPosition?.removeListener(_checkVisibility);
+    _scrollPosition?.removeListener(_onScroll);
+    _scrollPosition?.isScrollingNotifier.removeListener(_onScrollStateChanged);
 
     if (widget.delay == Duration.zero) {
       _controller.forward();
@@ -113,7 +135,8 @@ class _RevealOnScrollState extends State<RevealOnScroll>
   @override
   void dispose() {
     _delayTimer?.cancel();
-    _scrollPosition?.removeListener(_checkVisibility);
+    _scrollPosition?.removeListener(_onScroll);
+    _scrollPosition?.isScrollingNotifier.removeListener(_onScrollStateChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -124,6 +147,9 @@ class _RevealOnScrollState extends State<RevealOnScroll>
       animation: _controller,
       child: widget.child,
       builder: (context, child) {
+        if (_controller.isCompleted) {
+          return child!;
+        }
         return Opacity(
           opacity: _opacity.value,
           child: Transform.translate(
@@ -169,6 +195,7 @@ class _AnimatedMetricValueState extends State<AnimatedMetricValue>
 
   ScrollPosition? _scrollPosition;
   bool _started = false;
+  double _lastScrollOffset = -1000;
 
   @override
   void initState() {
@@ -181,12 +208,20 @@ class _AnimatedMetricValueState extends State<AnimatedMetricValue>
     super.didChangeDependencies();
     final newPos = Scrollable.maybeOf(context)?.position;
     if (newPos != _scrollPosition) {
-      _scrollPosition?.removeListener(_checkVisibility);
+      _scrollPosition?.removeListener(_onScroll);
       _scrollPosition = newPos;
       if (!_started) {
-        _scrollPosition?.addListener(_checkVisibility);
+        _scrollPosition?.addListener(_onScroll);
       }
     }
+  }
+
+  void _onScroll() {
+    if (_started || _scrollPosition == null) return;
+    final current = _scrollPosition!.pixels;
+    if ((current - _lastScrollOffset).abs() < 48) return;
+    _lastScrollOffset = current;
+    _checkVisibility();
   }
 
   void _checkVisibility() {
@@ -195,16 +230,16 @@ class _AnimatedMetricValueState extends State<AnimatedMetricValue>
     if (box is! RenderBox || !box.hasSize) return;
 
     final topY = box.localToGlobal(Offset.zero).dy;
-    if (topY <= MediaQuery.sizeOf(context).height * 0.96) {
+    if (topY <= MediaQuery.sizeOf(context).height * 0.98) {
       _started = true;
-      _scrollPosition?.removeListener(_checkVisibility);
+      _scrollPosition?.removeListener(_onScroll);
       _controller.forward();
     }
   }
 
   @override
   void dispose() {
-    _scrollPosition?.removeListener(_checkVisibility);
+    _scrollPosition?.removeListener(_onScroll);
     _controller.dispose();
     super.dispose();
   }

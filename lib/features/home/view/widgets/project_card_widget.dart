@@ -106,6 +106,7 @@ class _FeaturedProjectCardState extends State<FeaturedProjectCard> {
                                 alignment: Alignment.topCenter,
                                 height: 190,
                                 width: 118,
+                                cacheWidth: 260,
                                 errorBuilder: (_, _, _) => Container(
                                   color: colors.surface,
                                   height: 190,

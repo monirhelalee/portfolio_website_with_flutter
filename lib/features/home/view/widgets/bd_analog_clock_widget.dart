@@ -131,11 +131,14 @@ class _BdAnalogClockCardState extends State<BdAnalogClockCard> {
         child: Tooltip(
           message:
               'Dhaka, BD · $_formattedTime · $_formattedDate · ${moon.name} (${moon.illuminationPercent}% lit)',
-          child: SizedBox(
-            width: dialSize,
-            height: dialSize,
-            child: CustomPaint(
-              painter: _AnalogClockPainter(
+          child: RepaintBoundary(
+            child: SizedBox(
+              width: dialSize,
+              height: dialSize,
+              child: CustomPaint(
+                isComplex: true,
+                willChange: true,
+                painter: _AnalogClockPainter(
                 time: _bdTime,
                 formattedTime: _formattedTime,
                 moonPhase: moon.phase,
@@ -150,6 +153,7 @@ class _BdAnalogClockCardState extends State<BdAnalogClockCard> {
                 centerCapColor: colors.surface,
               ),
             ),
+          ),
           ),
         ),
       ),

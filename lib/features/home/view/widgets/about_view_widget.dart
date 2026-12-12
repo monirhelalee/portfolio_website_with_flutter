@@ -155,7 +155,8 @@ class _BioBentoCard extends StatelessWidget {
                     child: Image.asset(
                       Constant.profilePortrait,
                       fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
+                      cacheWidth: 240,
+                      filterQuality: FilterQuality.medium,
                     ),
                   ),
                 ),

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
 import 'package:my_portfolio_flutter/core/expotrs.dart';
@@ -20,13 +21,35 @@ class _MovingGlobeCardState extends State<MovingGlobeCard>
   double _dragLongitudeOffset = 0;
   double _dragPitchOffset = 0;
   bool _isDragging = false;
+  ScrollPosition? _scrollPosition;
 
   // Start facing Asia / Dhaka (90.4°E) with a subtle axial tilt (~16°).
   static const double _initialLonRad = -math.pi * 0.42;
   static const double _baseTiltRad = 0.28;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final newPos = Scrollable.maybeOf(context)?.position;
+    if (newPos != _scrollPosition) {
+      _scrollPosition?.isScrollingNotifier.removeListener(_handleScrollState);
+      _scrollPosition = newPos;
+      _scrollPosition?.isScrollingNotifier.addListener(_handleScrollState);
+    }
+  }
+
+  void _handleScrollState() {
+    if (!mounted || _scrollPosition == null) return;
+    if (_scrollPosition!.isScrollingNotifier.value) {
+      if (_controller.isAnimating) _controller.stop(canceled: false);
+    } else {
+      if (!_controller.isAnimating) _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
+    _scrollPosition?.isScrollingNotifier.removeListener(_handleScrollState);
     _controller.dispose();
     super.dispose();
   }
@@ -41,6 +64,7 @@ class _MovingGlobeCardState extends State<MovingGlobeCard>
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final isMobile = Responsive.isMobile(context);
     const globeSize = 184.0;
 
     return GlassCardWidget(
@@ -55,45 +79,74 @@ class _MovingGlobeCardState extends State<MovingGlobeCard>
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onDoubleTap: _resetOrientation,
-              onPanStart: (_) => setState(() => _isDragging = true),
-              onPanUpdate: (details) {
-                setState(() {
-                  final currentTilt = _baseTiltRad + _dragPitchOffset;
-                  final lonDir = math.cos(currentTilt) >= 0 ? 1.0 : -1.0;
-                  _dragLongitudeOffset += details.delta.dx * 0.012 * lonDir;
-                  _dragPitchOffset -= details.delta.dy * 0.012;
-                });
-              },
-              onPanEnd: (_) => setState(() => _isDragging = false),
-              onPanCancel: () => setState(() => _isDragging = false),
+              onPanStart: isMobile
+                  ? null
+                  : (_) => setState(() => _isDragging = true),
+              onPanUpdate: isMobile
+                  ? null
+                  : (details) {
+                      setState(() {
+                        final currentTilt = _baseTiltRad + _dragPitchOffset;
+                        final lonDir = math.cos(currentTilt) >= 0 ? 1.0 : -1.0;
+                        _dragLongitudeOffset +=
+                            details.delta.dx * 0.012 * lonDir;
+                        _dragPitchOffset -= details.delta.dy * 0.012;
+                      });
+                    },
+              onPanEnd: isMobile
+                  ? null
+                  : (_) => setState(() => _isDragging = false),
+              onPanCancel: isMobile
+                  ? null
+                  : () => setState(() => _isDragging = false),
+              onHorizontalDragStart: isMobile
+                  ? (_) => setState(() => _isDragging = true)
+                  : null,
+              onHorizontalDragUpdate: isMobile
+                  ? (details) {
+                      setState(() {
+                        _dragLongitudeOffset += details.delta.dx * 0.012;
+                      });
+                    }
+                  : null,
+              onHorizontalDragEnd: isMobile
+                  ? (_) => setState(() => _isDragging = false)
+                  : null,
+              onHorizontalDragCancel: isMobile
+                  ? () => setState(() => _isDragging = false)
+                  : null,
               child: Tooltip(
                 message:
                     'Dhaka, BD (23.81° N, 90.41° E) · Drag in any direction · Double-click to reset',
-                child: SizedBox(
-                  width: globeSize,
-                  height: globeSize,
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, _) {
-                      final rotation = _initialLonRad +
-                          (_controller.value * 2 * math.pi) +
-                          _dragLongitudeOffset;
-                      final tilt = _baseTiltRad + _dragPitchOffset;
-                      return CustomPaint(
-                        painter: _DottedGlobePainter(
-                          rotationRad: rotation,
-                          tiltRad: tilt,
-                          pulsePhase: _controller.value,
-                          sphereBg: colors.background,
-                          borderColor: colors.borderStrong,
-                          gridColor: colors.border,
-                          landColor: colors.textSecondary,
-                          oceanDotColor: colors.borderStrong,
-                          accentColor: colors.accent,
-                          pinColor: colors.statusGreen,
-                        ),
-                      );
-                    },
+                child: RepaintBoundary(
+                  child: SizedBox(
+                    width: globeSize,
+                    height: globeSize,
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) {
+                        final rotation = _initialLonRad +
+                            (_controller.value * 2 * math.pi) +
+                            _dragLongitudeOffset;
+                        final tilt = _baseTiltRad + _dragPitchOffset;
+                        return CustomPaint(
+                          isComplex: true,
+                          willChange: true,
+                          painter: _DottedGlobePainter(
+                            rotationRad: rotation,
+                            tiltRad: tilt,
+                            pulsePhase: _controller.value,
+                            sphereBg: colors.background,
+                            borderColor: colors.borderStrong,
+                            gridColor: colors.border,
+                            landColor: colors.textSecondary,
+                            oceanDotColor: colors.borderStrong,
+                            accentColor: colors.accent,
+                            pinColor: colors.statusGreen,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -353,26 +406,70 @@ class _DottedGlobePainter extends CustomPainter {
     // Faint latitude & longitude graticules (front hemisphere only)
     _drawGraticule(canvas, center, radius);
 
-    // Render high-resolution fine landmass dots (back hemisphere faintly, front sharply)
-    final backPaint = Paint()..color = oceanDotColor.withValues(alpha: 0.14);
+    // Batch landmass dots into depth buckets using drawPoints (~5 GPU calls
+    // instead of ~1,500 individual drawCircle + Paint allocations per frame).
+    final backPoints = <Offset>[];
+    final nearFar = <Offset>[];
+    final nearMid = <Offset>[];
+    final nearFront = <Offset>[];
+
+    final scaleR = radius * 0.94;
     for (final pt in _points) {
       final (x, y, z) = _project(pt.latRad, pt.lonRad);
-      final screenX = center.dx + x * radius * 0.94;
-      final screenY = center.dy + y * radius * 0.94;
+      final pos = Offset(center.dx + x * scaleR, center.dy + y * scaleR);
 
       if (z < 0) {
-        canvas.drawCircle(Offset(screenX, screenY), 0.52, backPaint);
+        backPoints.add(pos);
+      } else if (z < 0.35) {
+        nearFar.add(pos);
+      } else if (z < 0.72) {
+        nearMid.add(pos);
       } else {
-        final depth = (0.32 + z * 0.68).clamp(0.0, 1.0);
-        final paint = Paint()
-          ..color = Color.lerp(landColor, accentColor, z * 0.42)!
-              .withValues(alpha: 0.35 + depth * 0.65);
-        canvas.drawCircle(
-          Offset(screenX, screenY),
-          0.62 + z * 0.48,
-          paint,
-        );
+        nearFront.add(pos);
       }
+    }
+
+    if (backPoints.isNotEmpty) {
+      canvas.drawPoints(
+        PointMode.points,
+        backPoints,
+        Paint()
+          ..color = oceanDotColor.withValues(alpha: 0.14)
+          ..strokeWidth = 1.05
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    if (nearFar.isNotEmpty) {
+      canvas.drawPoints(
+        PointMode.points,
+        nearFar,
+        Paint()
+          ..color = landColor.withValues(alpha: 0.50)
+          ..strokeWidth = 1.35
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    if (nearMid.isNotEmpty) {
+      canvas.drawPoints(
+        PointMode.points,
+        nearMid,
+        Paint()
+          ..color = Color.lerp(landColor, accentColor, 0.22)!
+              .withValues(alpha: 0.78)
+          ..strokeWidth = 1.7
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    if (nearFront.isNotEmpty) {
+      canvas.drawPoints(
+        PointMode.points,
+        nearFront,
+        Paint()
+          ..color = Color.lerp(landColor, accentColor, 0.42)!
+              .withValues(alpha: 0.96)
+          ..strokeWidth = 2.05
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
     // Pulsing location beacon for Dhaka, Bangladesh (23.81°N, 90.41°E)

@@ -591,6 +591,7 @@ class _ScreenshotTileState extends State<_ScreenshotTile> {
                         widget.screenshot.imagePath,
                         fit: BoxFit.cover,
                         alignment: Alignment.topCenter,
+                        cacheWidth: widget.width >= 300 ? 640 : 360,
                         errorBuilder: (_, _, _) => Center(
                           child: Icon(
                             Icons.image_outlined,

@@ -386,26 +386,28 @@ class _PulsingCurrentDotState extends State<_PulsingCurrentDot>
   @override
   Widget build(BuildContext context) {
     final color = context.colors.statusGreen;
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final glow = 0.25 + _controller.value * 0.45;
-        return Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: glow),
-                blurRadius: 6 + _controller.value * 6,
-                spreadRadius: 1 + _controller.value * 2.5,
-              ),
-            ],
-          ),
-        );
-      },
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final glow = 0.25 + _controller.value * 0.45;
+          return Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: glow),
+                  blurRadius: 6 + _controller.value * 6,
+                  spreadRadius: 1 + _controller.value * 2.5,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
